@@ -2771,9 +2771,9 @@ MonoBehaviour:
   offlineScene: Assets/Scenes/LobbyMenu.unity
   onlineScene: Assets/Scenes/GameMenu.unity
   offlineSceneLoadDelay: 0
-  transport: {fileID: 0}
+  transport: {fileID: 1708594253}
   networkAddress: localhost
-  maxConnections: 100
+  maxConnections: 4
   disconnectInactiveConnections: 0
   disconnectInactiveTimeout: 60
   authenticator: {fileID: 0}

@@ -1,6 +1,9 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using Mirror;
 
 public class GameUI : MonoBehaviour
 {
@@ -9,9 +12,15 @@ public class GameUI : MonoBehaviour
     public Card cardPrefab;
 
     [Header("Informação da partida")]
-    public Text trumpText;
-    public Text scoreText;
-    public Text messageText;
+    public TMP_Text trumpText;
+    public TMP_Text scoreText;
+    public TMP_Text messageText;
+
+    [Header("Cartas jogadas na mesa")]
+    public TMP_Text playedCardTop;
+    public TMP_Text playedCardLeft;
+    public TMP_Text playedCardRight;
+    public TMP_Text playedCardBottom;
 
     private List<CardData> currentHand =
         new List<CardData>();
@@ -72,12 +81,33 @@ public class GameUI : MonoBehaviour
 
     public void ShowPlayedCard(int seat, CardData card)
     {
-        if (messageText != null)
+        string cardName = card.GetCardName();
+
+        switch (seat)
         {
-            messageText.text =
-                "Jogador " + (seat + 1) +
-                " jogou " + card.GetCardName();
+            case 0:
+                if (playedCardBottom != null)
+                    playedCardBottom.text = cardName;
+                break;
+
+            case 1:
+                if (playedCardLeft != null)
+                    playedCardLeft.text = cardName;
+                break;
+
+            case 2:
+                if (playedCardTop != null)
+                    playedCardTop.text = cardName;
+                break;
+
+            case 3:
+                if (playedCardRight != null)
+                    playedCardRight.text = cardName;
+                break;
         }
+
+        if (messageText != null)
+            messageText.text = "Jogador " + (seat + 1) + " jogou " + cardName;
     }
 
     public void UpdateScore(int teamOne, int teamTwo)

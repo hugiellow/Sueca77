@@ -2,10 +2,11 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class Card : MonoBehaviour
 {
-    private Text cardText;
+    private TMP_Text cardText;
     private Button cardButton;
 
     private CardData cardData;
@@ -13,14 +14,12 @@ public class Card : MonoBehaviour
 
     private void Awake()
     {
-        // Procura o botão no próprio objeto ou nos filhos
         cardButton = GetComponent<Button>();
 
         if (cardButton == null)
             cardButton = GetComponentInChildren<Button>();
 
-        // Procura o texto nos filhos
-        cardText = GetComponentInChildren<Text>(true);
+        cardText = GetComponentInChildren<TMP_Text>(true);
 
         if (cardButton != null)
         {
@@ -33,9 +32,7 @@ public class Card : MonoBehaviour
         }
 
         if (cardText == null)
-        {
-            Debug.LogError("Não foi encontrado um Text na carta!", this);
-        }
+            Debug.LogError("Não foi encontrado um texto TextMeshPro na carta!", this);
     }
 
     public void Setup(CardData data, Action<Card> clickCallback)
