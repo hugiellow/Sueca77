@@ -55,12 +55,15 @@ public class SuecaGameManager : NetworkBehaviour
         if (gameStarted || players.Count >= 4)
             return;
 
-        int seat = players.Count;
+        int seat = 0;
+        while (players.Exists(p => p.seat == seat))
+            seat++;
 
         player.seat = seat;
         player.playerName = "Jogador " + (seat + 1);
 
         players.Add(player);
+        players.Sort((a, b) => a.seat.CompareTo(b.seat));
 
         if (players.Count == 4)
             StartGame();
@@ -88,6 +91,8 @@ public class SuecaGameManager : NetworkBehaviour
         playedSeats.Clear();
 
         tricksPlayed = 0;
+        trickPoints = 0;
+        leadSuit = -1;
 
         scoreManager.ResetScore();
 
@@ -184,9 +189,6 @@ public class SuecaGameManager : NetworkBehaviour
         );
 
         scoreManager.AddPoints(winnerSeat, trickPoints);
-
-        if (tricksPlayed == 9)
-            scoreManager.AddLastTrickBonus(winnerSeat);
 
         RpcTrickFinished(
             winnerSeat,
