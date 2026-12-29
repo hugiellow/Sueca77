@@ -133,7 +133,14 @@ public class LobbyUI : MonoBehaviour
             teamList[t].text = lists[t];
             join[t].interactable = me.team != t && count[t] < 2;
         }
-
+        if (count[0]== 2)
+        {
+            teamList[0].text += "Equipa completa";
+        }
+        if (count[1] == 2)
+        {
+            teamList[1].text += "Equipa completa";
+        }
         bool ready = count[0] == 2 && count[1] == 2;
         start.gameObject.SetActive(NetworkServer.active);
         start.interactable = ready;
