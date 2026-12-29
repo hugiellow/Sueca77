@@ -15,6 +15,12 @@ public class SuecaGameManager : NetworkBehaviour
     [SyncVar]
     public int currentTurn = 0;
 
+    [SyncVar]
+    public bool inLobby = true;
+
+    [SyncVar]
+    public bool gameFinished = false;
+
     private List<SuecaNetworkPlayer> players =
         new List<SuecaNetworkPlayer>();
 
@@ -39,6 +45,11 @@ public class SuecaGameManager : NetworkBehaviour
     {
         base.OnStartServer();
 
+        players.Clear();
+        gameStarted = false;
+        inLobby = true;
+        trumpSuit = -1;
+
         if (deck == null)
             deck = GetComponent<Deck>();
 
@@ -52,38 +63,61 @@ public class SuecaGameManager : NetworkBehaviour
         if (player == null || players.Contains(player))
             return;
 
-        if (gameStarted || players.Count >= 4)
-            return;
-
-        int seat = 0;
-        while (players.Exists(p => p.seat == seat))
-            seat++;
-
-        player.seat = seat;
-        player.playerName = "Jogador " + (seat + 1);
-
         players.Add(player);
-        players.Sort((a, b) => a.seat.CompareTo(b.seat));
-
-        if (players.Count == 4)
-            StartGame();
+        player.playerName = "Jogador " + players.Count;
     }
 
     [Server]
     public void UnregisterPlayer(SuecaNetworkPlayer player)
     {
-        if (players.Contains(player))
-        {
-            players.Remove(player);
-            gameStarted = false;
-        }
+        bool wasPlaying = player.seat >= 0;
+
+        // Se sair um dos 4, voltam todos à sala
+        if (players.Remove(player) && wasPlaying && !inLobby)
+            ReturnToLobby();
     }
 
     [Server]
-    private void StartGame()
+    public void ChooseTeam(SuecaNetworkPlayer player, int team)
     {
-        if (players.Count != 4 || gameStarted)
+        if (!inLobby || team < 0 || team > 1 || player.team == team)
             return;
+
+        if (players.FindAll(p => p.team == team).Count >= 2)
+            return;
+
+        player.team = team;
+    }
+
+    [Server]
+    public void ReturnToLobby()
+    {
+        gameStarted = false;
+        inLobby = true;
+        trumpSuit = -1;
+
+        foreach (SuecaNetworkPlayer p in players)
+            p.seat = -1;
+    }
+
+    [Server]
+    public void StartGame()
+    {
+        List<SuecaNetworkPlayer> one = players.FindAll(p => p.team == 0);
+        List<SuecaNetworkPlayer> two = players.FindAll(p => p.team == 1);
+
+        if (!inLobby || one.Count != 2 || two.Count != 2)
+            return;
+
+        // Parceiros frente a frente: lugares 0 e 2 contra 1 e 3
+        one[0].seat = 0;
+        two[0].seat = 1;
+        one[1].seat = 2;
+        two[1].seat = 3;
+
+        SuecaNetworkPlayer[] seated = { one[0], two[0], one[1], two[1] };
+        inLobby = false;
+        gameFinished = false;
 
         gameStarted = true;
 
@@ -112,7 +146,7 @@ public class SuecaGameManager : NetworkBehaviour
         }
 
         for (int i = 0; i < 4; i++)
-            players[i].SetHand(hands[i]);
+            seated[i].SetHand(hands[i]);
 
         currentTurn = 0;
 
@@ -209,6 +243,7 @@ public class SuecaGameManager : NetworkBehaviour
         if (tricksPlayed >= 10)
         {
             gameStarted = false;
+            gameFinished = true;
 
             RpcGameFinished(
                 scoreManager.teamOneScore,

@@ -142,7 +142,7 @@ public class GameUI : MonoBehaviour
         bool myTurn = playing && winnerText == "" && me.seat == game.currentTurn;
         turn.text = !playing || winnerText != "" ? ""
                   : myTurn ? "É a tua vez"
-                  : $"Vez do Jogador {game.currentTurn + 1}";
+                  : $"Vez de {SuecaNetworkPlayer.NameAt(game.currentTurn)}";
 
         for (int i = 0; i < 4; i++)
         {
@@ -155,7 +155,7 @@ public class GameUI : MonoBehaviour
             for (int seat = 0; seat < 4; seat++)
             {
                 int spot = (seat - me.seat + 4) % 4;
-                names[spot].text = seat == me.seat ? "" : $"Jogador {seat + 1}";
+                names[spot].text = seat == me.seat ? "" : SuecaNetworkPlayer.NameAt(seat);
 
                 if (played[seat].HasValue)
                     Show(table[spot], played[seat].Value);
@@ -209,6 +209,7 @@ public class GameUI : MonoBehaviour
     {
         var text = CreateRect("Texto", parent, position, size).gameObject.AddComponent<Text>();
         text.font = font;
+        text.supportRichText = false;
         text.fontSize = fontSize;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;
